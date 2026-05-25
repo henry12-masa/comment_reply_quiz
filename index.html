@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>コメント返信センスクイズ</title>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+     crossorigin="anonymous"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:linear-gradient(135deg,#020617,#1e3a8a,#7c2d12);
+  color:#fff;
+}
+.container{max-width:780px;margin:auto;padding:24px}
+.card{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:24px;
+  padding:28px;
+  box-shadow:0 20px 50px rgba(0,0,0,.35);
+  backdrop-filter:blur(14px);
+}
+h1{text-align:center;margin:8px 0}
+.lead{text-align:center;color:#e5e7eb}
+.ad-box{
+  margin:20px 0;
+  padding:10px;
+  border-radius:16px;
+  background:rgba(255,255,255,.08);
+}
+.status{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:18px;
+  font-weight:700;
+  color:#bfdbfe;
+}
+.comment{
+  background:rgba(0,0,0,.28);
+  border-left:5px solid #38bdf8;
+  padding:18px;
+  border-radius:16px;
+  line-height:1.7;
+  margin-bottom:18px;
+}
+.question{
+  font-size:1.25rem;
+  font-weight:800;
+  margin-bottom:16px;
+}
+.choices{display:grid;gap:12px}
+button{
+  width:100%;
+  border:none;
+  border-radius:16px;
+  padding:15px;
+  font-size:1rem;
+  font-weight:700;
+  cursor:pointer;
+  background:#f8fafc;
+  color:#111827;
+  transition:.2s;
+}
+button:hover{transform:translateY(-2px);background:#fde68a}
+button.correct{background:#22c55e;color:#fff}
+button.wrong{background:#ef4444;color:#fff}
+.result{
+  display:none;
+  margin-top:18px;
+  padding:18px;
+  border-radius:16px;
+  background:rgba(0,0,0,.28);
+  line-height:1.7;
+}
+.final{text-align:center;display:none}
+.restart{background:#facc15;margin-top:18px}
+.small{color:#ddd;font-size:.9rem;margin-top:20px}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="card">
+    <h1>コメント返信センスクイズ</h1>
+    <p class="lead">SNSやブログのコメントに、どう返すのが一番いい？</p>
+
+    <div class="ad-box">
+      <!-- UIゲーム -->
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-8398161859137802"
+           data-ad-slot="6325875393"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>
+           (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </div>
+
+    <div id="quizArea">
+      <div class="status">
+        <div id="progress">1 / 10</div>
+        <div id="score">正解 0</div>
+      </div>
+
+      <div class="comment" id="comment"></div>
+      <div class="question">一番センスのいい返信は？</div>
+      <div class="choices" id="choices"></div>
+
+      <div class="result" id="result"></div>
+    </div>
+
+    <div class="final" id="finalArea">
+      <h2 id="finalTitle"></h2>
+      <p id="finalText"></p>
+      <button class="restart" onclick="restartQuiz()">もう一度遊ぶ</button>
+    </div>
+
+    <p class="small">※実際の返信では、相手や状況に合わせて使い分けましょう。</p>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    comment:"投稿、すごく参考になりました！",
+    choices:[
+      "ありがとうございます！そう言ってもらえて嬉しいです。",
+      "当然です。",
+      "もっと読んでください。",
+      "参考になるのは当たり前です。"
+    ],
+    answer:0,
+    exp:"感謝＋嬉しい気持ちを返すと、自然で好印象です。"
+  },
+  {
+    comment:"これって本当に正しいんですか？",
+    choices:[
+      "疑うなら見なくていいです。",
+      "ご指摘ありがとうございます。確認して、必要なら修正します。",
+      "正しいに決まってます。",
+      "自分で調べてください。"
+    ],
+    answer:1,
+    exp:"疑問系コメントには、冷静に受け止める返信が一番安全です。"
+  },
+  {
+    comment:"めちゃくちゃ分かりやすい！",
+    choices:[
+      "ありがとうございます！分かりやすさを意識したので嬉しいです。",
+      "まあね。",
+      "もっと褒めてください。",
+      "普通です。"
+    ],
+    answer:0,
+    exp:"相手の褒め言葉を素直に受け取るのが好印象です。"
+  },
+  {
+    comment:"ちょっと内容が薄い気がします。",
+    choices:[
+      "じゃあ読まなくていいです。",
+      "貴重な意見ありがとうございます。次回はもう少し詳しく書いてみます。",
+      "あなたには理解できないだけです。",
+      "そんなことないです。"
+    ],
+    answer:1,
+    exp:"批判にも感謝＋改善姿勢で返すと、炎上しにくいです。"
+  },
+  {
+    comment:"この情報、助かりました！",
+    choices:[
+      "お役に立ててよかったです！",
+      "もっと感謝してください。",
+      "それはよかったですね。",
+      "はい。"
+    ],
+    answer:0,
+    exp:"短くても温かい返信がちょうどいいです。"
+  },
+  {
+    comment:"これ、前にも見たことあります。",
+    choices:[
+      "だから何ですか？",
+      "似たテーマはありますが、今回は自分なりに整理してみました。",
+      "パクリじゃないです。",
+      "見たならコメントしないでください。"
+    ],
+    answer:1,
+    exp:"防御的にならず、意図を説明すると印象が良くなります。"
+  },
+  {
+    comment:"最高です！保存しました！",
+    choices:[
+      "保存ありがとうございます！また役立つ内容を出します。",
+      "当然保存するべきです。",
+      "拡散もしてください。",
+      "はいはい。"
+    ],
+    answer:0,
+    exp:"相手の行動に感謝しつつ、次回への期待につなげると良い返信です。"
+  },
+  {
+    comment:"意味がよく分かりませんでした。",
+    choices:[
+      "理解力の問題です。",
+      "分かりづらくてすみません。補足すると、こういう意味です。",
+      "もう一回読んでください。",
+      "それは困りましたね。"
+    ],
+    answer:1,
+    exp:"相手を責めず、補足する姿勢が大事です。"
+  },
+  {
+    comment:"この考え方、ちょっと違うと思います。",
+    choices:[
+      "なるほど、そういう見方もありますね。参考になります。",
+      "違いません。",
+      "反論しないでください。",
+      "あなたの方が間違っています。"
+    ],
+    answer:0,
+    exp:"意見の違いは一度受け止めると、会話が荒れにくいです。"
+  },
+  {
+    comment:"更新楽しみにしてます！",
+    choices:[
+      "ありがとうございます！次も楽しんでもらえるように頑張ります。",
+      "待っててください。",
+      "更新するかは気分です。",
+      "期待しすぎないでください。"
+    ],
+    answer:0,
+    exp:"期待への感謝＋前向きな一言が自然です。"
+  },
+  {
+    comment:"これ、友達にも教えます！",
+    choices:[
+      "嬉しいです！シェアしてもらえるの励みになります。",
+      "もっと広めてください。",
+      "当然ですね。",
+      "友達にも分かるといいですね。"
+    ],
+    answer:0,
+    exp:"シェアへの感謝を伝えると、相手も気持ちよくなります。"
+  },
+  {
+    comment:"なんか偉そうに感じました。",
+    choices:[
+      "そう感じさせてしまったならすみません。伝え方を気をつけます。",
+      "偉そうなのではなく正しいだけです。",
+      "気にしすぎです。",
+      "嫌なら見ないでください。"
+    ],
+    answer:0,
+    exp:"印象に関する指摘には、まず受け止める返信が無難です。"
+  }
+];
+
+let current = 0;
+let score = 0;
+let selectedQuestions = [];
+
+function shuffle(array){
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function startQuiz(){
+  selectedQuestions = shuffle([...questions]).slice(0,10);
+  current = 0;
+  score = 0;
+  showQuestion();
+}
+
+function showQuestion(){
+  const q = selectedQuestions[current];
+
+  document.getElementById("progress").textContent = `${current + 1} / ${selectedQuestions.length}`;
+  document.getElementById("score").textContent = `正解 ${score}`;
+  document.getElementById("comment").textContent = `コメント：「${q.comment}」`;
+  document.getElementById("result").style.display = "none";
+
+  const choicesBox = document.getElementById("choices");
+  choicesBox.innerHTML = "";
+
+  q.choices.forEach((choice,index)=>{
+    const btn = document.createElement("button");
+    btn.textContent = choice;
+    btn.onclick = () => checkAnswer(btn,index);
+    choicesBox.appendChild(btn);
+  });
+}
+
+function checkAnswer(btn,index){
+  const q = selectedQuestions[current];
+  const buttons = document.querySelectorAll(".choices button");
+
+  buttons.forEach(b => b.disabled = true);
+
+  if(index === q.answer){
+    btn.classList.add("correct");
+    score++;
+    document.getElementById("result").innerHTML = `正解！<br>${q.exp}`;
+  }else{
+    btn.classList.add("wrong");
+    buttons[q.answer].classList.add("correct");
+    document.getElementById("result").innerHTML = `不正解...<br>${q.exp}`;
+  }
+
+  document.getElementById("score").textContent = `正解 ${score}`;
+  document.getElementById("result").style.display = "block";
+
+  setTimeout(()=>{
+    nextQuestion();
+  },1300);
+}
+
+function nextQuestion(){
+  current++;
+  if(current < selectedQuestions.length){
+    showQuestion();
+  }else{
+    showFinal();
+  }
+}
+
+function showFinal(){
+  document.getElementById("quizArea").style.display = "none";
+  document.getElementById("finalArea").style.display = "block";
+
+  let title = "";
+  let text = "";
+
+  if(score === 10){
+    title = "返信センス：神対応レベル";
+    text = `10問中${score}問正解！炎上回避もファン化もかなり上手です。`;
+  }else if(score >= 7){
+    title = "返信センス：かなり高い";
+    text = `10問中${score}問正解！自然で好印象な返信ができています。`;
+  }else if(score >= 4){
+    title = "返信センス：普通";
+    text = `10問中${score}問正解！感謝と共感を意識するとさらに良くなります。`;
+  }else{
+    title = "返信センス：これから伸びる";
+    text = `10問中${score}問正解！まずは感情的に返さないことが大事です。`;
+  }
+
+  document.getElementById("finalTitle").textContent = title;
+  document.getElementById("finalText").textContent = text;
+}
+
+function restartQuiz(){
+  document.getElementById("quizArea").style.display = "block";
+  document.getElementById("finalArea").style.display = "none";
+  startQuiz();
+}
+
+startQuiz();
+</script>
+</body>
+</html>
